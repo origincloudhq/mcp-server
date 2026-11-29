@@ -93,6 +93,9 @@ pub fn parse(query: Option<&str>, defaults: Defaults) -> Result<Connection, Opti
         options: Options {
             toolsets: selected,
             read_only,
+            // Tools answering with secret plaintext stay off: a URL is
+            // all most clients take, and it is no place to opt into that.
+            allow_sensitive: false,
             defaults,
         },
         service_account,
