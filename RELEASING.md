@@ -21,8 +21,12 @@ pins: `ghcr.io/origincloudhq/mcp-server:X.Y.Z`.
 
    ```sh
    git switch main && git pull
-   git tag v0.2.0 && git push origin v0.2.0
+   git tag -m v0.2.0 v0.2.0 && git push origin v0.2.0
    ```
+
+   The tag is annotated, with the tag's name as its message: a signed tag
+   (`tag.gpgSign`) must have a message, and `git tag` without `-m` fails
+   with "no tag message?".
 
    The Release workflow (`.github/workflows/release.yml`) refuses a tag
    that isn't `Cargo.toml`'s version, runs the tests, publishes the image
