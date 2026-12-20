@@ -12,12 +12,12 @@ publish = false
 # The MCP tools, at a commit of origincloudhq/mcp's main. The server has no
 # tools of its own: a method added to the API reaches it by moving this
 # commit (scripts/update.sh).
-origincloud-mcp = { git = "https://github.com/origincloudhq/mcp", rev = "57d24f5787e5634a1b61e2e815970c3f86ca4ae6" }
+origincloud-mcp = { git = "https://github.com/origincloudhq/mcp", rev = "d40ada6a0bbb614c552d682e7f46e4b415599c80" }
 # The Rust SDK, at the commit the MCP tools above are built on: the server
 # hands the tools the SDK's `Client`, so both must be the same crate.
 # scripts/update.sh moves the two together, and scripts/check.sh fails when
 # they differ.
-origincloud-core = { git = "https://github.com/origincloudhq/sdk-rust", rev = "fde84a8af8dd5014e411851643cd505f7f8a0f75" }
+origincloud-core = { git = "https://github.com/origincloudhq/sdk-rust", rev = "f5b5d1d64bb85066f88f8138dfddfc0c652be8e6" }
 
 anyhow = "1"
 axum = "0.8"
@@ -42,7 +42,7 @@ uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 # The SDK's fake API, at the same commit as the SDK.
-fake-server = { git = "https://github.com/origincloudhq/sdk-rust", rev = "fde84a8af8dd5014e411851643cd505f7f8a0f75" }
+fake-server = { git = "https://github.com/origincloudhq/sdk-rust", rev = "f5b5d1d64bb85066f88f8138dfddfc0c652be8e6" }
 ed25519-dalek = { version = "2", features = ["pkcs8", "rand_core"] }
 p256 = { version = "0.13", features = ["ecdsa", "pem", "pkcs8"] }
 rand_core = { version = "0.6", features = ["getrandom"] }
