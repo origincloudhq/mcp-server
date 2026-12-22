@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use origincloud_core::names::{FullName, Principal};
+use origincloud_core::names::{FullName, Principal, ServiceAccountParent};
 use origincloud_mcp::{toolsets, Defaults, Options};
 
 /// The parameters there are.
@@ -42,7 +42,7 @@ pub enum OptionsError {
     UnknownParameter(String),
     #[error("toolsets names no toolset; leave it out for every toolset")]
     NoToolset,
-    #[error("service_account is a service account's full name, //iam.origincloudapis.eu/organizations/{{organization}}/serviceAccounts/{{service_account}}; got {0:?}")]
+    #[error("service_account is a service account's full name, //iam.origincloudapis.eu/organizations/{{organization}}/serviceAccounts/{{service_account}} or //iam.origincloudapis.eu/projects/{{project}}/serviceAccounts/{{service_account}}; got {0:?}")]
     NotAServiceAccount(String),
     #[error("service_account names one service account; got it more than once")]
     ServiceAccountRepeated,
@@ -109,11 +109,10 @@ fn service_account_name(value: &str) -> Result<Arc<str>, OptionsError> {
     let name: FullName = value.parse().map_err(|_| refused())?;
     match name.principal() {
         Some(Principal::ServiceAccount {
-            organization,
+            parent:
+                ServiceAccountParent::Organization(parent) | ServiceAccountParent::Project(parent),
             service_account,
-        }) if !organization.is_empty() && !service_account.is_empty() => {
-            Ok(Arc::from(name.as_str()))
-        }
+        }) if !parent.is_empty() && !service_account.is_empty() => Ok(Arc::from(name.as_str())),
         _ => Err(refused()),
     }
 }
@@ -123,6 +122,7 @@ mod tests {
     use super::*;
 
     const ACCOUNT: &str = "//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1";
+    const PROJECT_ACCOUNT: &str = "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1";
 
     fn parse(query: &str) -> Result<Options, OptionsError> {
         connect(query).map(|c| c.options)
@@ -162,6 +162,20 @@ mod tests {
     }
 
     #[test]
+    fn a_project_s_service_account_is_accepted() {
+        let encoded: String =
+            url::form_urlencoded::byte_serialize(PROJECT_ACCOUNT.as_bytes()).collect();
+        for value in [PROJECT_ACCOUNT, &encoded] {
+            let c = connect(&format!("service_account={value}")).unwrap();
+            assert_eq!(
+                c.service_account.as_deref(),
+                Some(PROJECT_ACCOUNT),
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
     fn anything_but_a_service_account_s_full_name_is_refused() {
         for value in [
             "",
@@ -172,6 +186,15 @@ mod tests {
             "//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1/keys/k",
             "//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/",
             "//iam.origincloudapis.eu/organizations//serviceAccounts/sa-1",
+            "//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1/hmacKeys/k",
+            "//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1/federatedCredentials/f",
+            "//iam.origincloudapis.eu/projects/p-1",
+            "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1/keys/k",
+            "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1/hmacKeys/k",
+            "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1/federatedCredentials/f",
+            "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/",
+            "//iam.origincloudapis.eu/projects//serviceAccounts/sa-1",
+            "//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1/",
             "//pvs.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1",
             "https://iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1",
             "//IAM.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1",

@@ -34,7 +34,7 @@ take nothing but a URL:
 |---|---|---|
 | `toolsets` | The toolsets to expose, by service, comma-separated or repeated: `pvs,compute` | every toolset |
 | `read_only` | `true` exposes only the tools that change nothing: reads, and waiting on operations | `false` |
-| `service_account` | A service account to act as, by its full name: `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}` (see [Acting as a service account](#acting-as-a-service-account)) | you, with your own roles |
+| `service_account` | A service account to act as, by its full name: `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}` or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}` (see [Acting as a service account](#acting-as-a-service-account)) | you, with your own roles |
 
 ```text
 https://mcp.origincloudapis.eu/?toolsets=pvs,compute&read_only=true
@@ -58,6 +58,9 @@ project:
 https://mcp.origincloudapis.eu/?service_account=//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}
 ```
 
+The account may belong to an organization, as above, or to a project:
+`//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`.
+
 You still log in as yourself. The server then asks the STS for the service
 account's token instead of yours (token exchange naming the account in
 `service_account`), and every tool call reaches the API with that token.
@@ -67,8 +70,8 @@ names the service account as the principal, with you and this server as
 the parties acting for it.
 
 - You need `roles/iam.service-account-token-creator`
-  (`iam.serviceAccounts.getAccessToken`) in the account's organisation. The
-  account may be `EXTERNAL` or `WORKLOAD`.
+  (`iam.serviceAccounts.getAccessToken`) on the account, its project or its
+  organization. The account may be `EXTERNAL` or `WORKLOAD`.
 - Without that binding, or if the account doesn't exist or isn't active, the
   connection's first request is answered `403` with
   `WWW-Authenticate: Bearer error="insufficient_scope"` and a description
